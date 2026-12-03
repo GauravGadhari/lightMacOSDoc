@@ -125,12 +125,13 @@ void DockManager::setHideWindowsTaskbar(bool hide) {
 
 void DockManager::applyTaskbarVisibility(bool hide) {
 #ifdef Q_OS_WIN
-    APPBARDATA abd{};
-    abd.cbSize = sizeof(APPBARDATA);
-    abd.hWnd = FindWindowW(L"Shell_TrayWnd", nullptr);
-    if (abd.hWnd) {
-        abd.lParam = hide ? ABS_AUTOHIDE : ABS_ALWAYSONTOP;
-        SHAppBarMessage(ABM_SETSTATE, &abd);
+    HWND shellTray = FindWindowW(L"Shell_TrayWnd", nullptr);
+    if (shellTray) {
+        ShowWindow(shellTray, hide ? SW_HIDE : SW_SHOW);
+    }
+    HWND secondaryTray = nullptr;
+    while ((secondaryTray = FindWindowExW(nullptr, secondaryTray, L"Shell_SecondaryTrayWnd", nullptr)) != nullptr) {
+        ShowWindow(secondaryTray, hide ? SW_HIDE : SW_SHOW);
     }
 #else
     Q_UNUSED(hide);
