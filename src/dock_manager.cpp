@@ -477,6 +477,7 @@ void DockManager::saveApps() {
 
 void DockManager::initDefaultApps() {
     m_appModel->append(new AppItem("explorer", "Explorer", "qrc:/icons/finder/256.png", "explorer.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("chrome", "Chrome", "image://winicon/C:/Program Files/Google/Chrome/Application/chrome.exe", "chrome.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("msedge", "Edge", "qrc:/icons/safari/256.png", "msedge.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("notepad", "Notes", "qrc:/icons/notes/256.png", "notepad.exe", false, false, true, m_appModel));

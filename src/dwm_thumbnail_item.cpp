@@ -4,7 +4,15 @@
 DwmThumbnailItem::DwmThumbnailItem(QQuickItem *parent)
     : QQuickItem(parent)
 {
-    connect(this, &QQuickItem::visibleChanged, this, &DwmThumbnailItem::updateThumbnail);
+    m_syncTimer = new QTimer(this);
+    m_syncTimer->setInterval(16);
+    connect(m_syncTimer, &QTimer::timeout, this, &DwmThumbnailItem::updateThumbnail);
+
+    connect(this, &QQuickItem::visibleChanged, this, [this]() {
+        if (isVisible()) m_syncTimer->start();
+        else m_syncTimer->stop();
+        updateThumbnail();
+    });
     connect(this, &QQuickItem::opacityChanged, this, &DwmThumbnailItem::updateThumbnail);
 }
 
@@ -56,6 +64,7 @@ void DwmThumbnailItem::registerThumbnail() {
         }
         m_ready = true;
         emit readyChanged();
+        if (isVisible()) m_syncTimer->start();
         updateThumbnail();
     }
 #endif

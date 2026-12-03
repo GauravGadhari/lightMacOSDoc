@@ -45,6 +45,7 @@ private:
     QString m_windowId;
     bool m_ready = false;
     QSize m_streamSize;
+    QTimer *m_syncTimer = nullptr;
 
 #ifdef Q_OS_WIN
     HTHUMBNAIL m_thumb = nullptr;
