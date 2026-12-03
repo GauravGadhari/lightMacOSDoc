@@ -707,6 +707,44 @@ Item {
         onOpened: dockManager.setIsMenuOpen(true)
         onClosed: dockManager.setIsMenuOpen(false)
 
+        // 0. App Header (Small Icon + App Name)
+        MenuItem {
+            id: menuHeader
+            enabled: false
+            implicitWidth: 220
+            implicitHeight: 30
+
+            contentItem: Row {
+                spacing: 8
+                leftPadding: 10
+                rightPadding: 10
+
+                Image {
+                    width: 18
+                    height: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: appData ? appData.icon : ""
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: menuHeader.implicitWidth - 46
+                    text: appData ? appData.title : ""
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    color: dockManager.isDarkTheme ? "#FFFFFF" : "#1D1D1F"
+                }
+            }
+
+            background: Item {}
+        }
+
+        MacMenuSeparator {}
+
         // 1. Open Windows List
         Repeater {
             model: (appData && appData.windows) ? appData.windows : []
