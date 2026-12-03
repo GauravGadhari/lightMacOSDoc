@@ -57,6 +57,7 @@ public:
     Q_INVOKABLE void handleDrop(const QVariantList &urls, const QString &text, int targetIndex, bool afterDivider);
     Q_INVOKABLE void openSettings();
 
+public slots:
     void refreshWindows();
 
 signals:

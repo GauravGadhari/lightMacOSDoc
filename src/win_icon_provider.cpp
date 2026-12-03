@@ -1,6 +1,7 @@
 #include "win_icon_provider.h"
 #include <QUrl>
 #include <QFileInfo>
+#include <cstring>
 
 #ifdef Q_OS_WIN
 #include <windows.h>

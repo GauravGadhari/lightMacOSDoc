@@ -53,7 +53,6 @@ if(WIN32)
     target_compile_definitions(macos-dock-windows PRIVATE
         UNICODE
         _UNICODE
-        WIN32_LEAN_AND_MEAN
         NOMINMAX
     )
 endif()

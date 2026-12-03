@@ -9,6 +9,8 @@
 #include <QProcess>
 #include <QUrl>
 #include <QEvent>
+#include <QRegion>
+#include <QHash>
 #include <QDebug>
 
 #ifdef Q_OS_WIN
