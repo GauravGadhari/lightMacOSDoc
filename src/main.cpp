@@ -7,13 +7,26 @@
 #include <QLockFile>
 #include <QDir>
 #include <QPixmapCache>
+#include <QFile>
+#include <QTextStream>
+#include <QDateTime>
 #include <QDebug>
 
 #include "dock_manager.h"
 #include "dwm_thumbnail_item.h"
 #include "win_icon_provider.h"
 
+static void fileMessageHandler(QtMsgType type, const QMessageLogContext &, const QString &msg) {
+    QFile f(QDir::tempPath() + "/macos-dock-windows.log");
+    if (f.open(QIODevice::Append | QIODevice::Text)) {
+        QTextStream out(&f);
+        out << QDateTime::currentDateTime().toString("hh:mm:ss.zzz ") << msg << "\n";
+    }
+    Q_UNUSED(type);
+}
+
 int main(int argc, char *argv[]) {
+    qInstallMessageHandler(fileMessageHandler);
     QGuiApplication app(argc, argv);
     app.setApplicationName("macOS Dock");
     app.setOrganizationName("Antigravity");

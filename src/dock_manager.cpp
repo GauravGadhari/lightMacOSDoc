@@ -155,23 +155,15 @@ bool DockManager::eventFilter(QObject *watched, QEvent *event) {
 }
 
 void DockManager::updateMask(int x, int y, int width, int height) {
+    Q_UNUSED(x);
     Q_UNUSED(y);
+    Q_UNUSED(width);
     Q_UNUSED(height);
-    if (!m_window || m_isAutoHidden) return;
-
-    int winH = m_window->height();
-    int winW = m_window->width();
-    int maskX = qMax(0, x - 380);
-    int maskW = qMin(winW - maskX, width + 760);
-
-    QRegion dockRegion(maskX, 0, maskW, winH);
-    QRegion triggerStrip(0, winH - 6, winW, 6);
-    m_window->setMask(dockRegion.united(triggerStrip));
+    // On Windows, transparent layered windows handle per-pixel alpha hit-testing natively.
 }
 
 void DockManager::resetMask() {
-    if (!m_window) return;
-    m_window->setMask(QRegion(0, 0, m_window->width(), 6));
+    // No-op on Windows
 }
 
 void DockManager::setAutoHidden(bool hidden) {
