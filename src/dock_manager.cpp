@@ -456,13 +456,23 @@ void DockManager::loadApps() {
         initDefaultApps();
         return;
     }
-    // Auto-migrate stale/broken icon configs from earlier builds
+    // Auto-migrate stale/old default configs from earlier builds
+    bool hasOldBrokenIcon = false;
+    bool hasPhotos = false;
     for (const QJsonValue &v : arr) {
-        QString iconStr = v.toObject()["icon"].toString();
+        QJsonObject o = v.toObject();
+        QString iconStr = o["icon"].toString();
         if (iconStr == "qrc:/icons/chrome/256.png" || iconStr == "qrc:/icons/settings/256.png") {
-            initDefaultApps();
-            return;
+            hasOldBrokenIcon = true;
+            break;
         }
+        if (o["id"].toString() == "photos") {
+            hasPhotos = true;
+        }
+    }
+    if (hasOldBrokenIcon || (arr.size() <= 7 && !hasPhotos)) {
+        initDefaultApps();
+        return;
     }
     for (const QJsonValue &v : arr) {
         QJsonObject obj = v.toObject();
@@ -502,9 +512,15 @@ void DockManager::initDefaultApps() {
     m_appModel->append(new AppItem("explorer", "Explorer", "qrc:/icons/finder/256.png", "explorer.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("chrome", "Chrome", "image://winicon/chrome.exe", "chrome.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("msedge", "Edge", "qrc:/icons/safari/256.png", "msedge.exe", false, false, true, m_appModel));
-    m_appModel->append(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("mail", "Mail", "qrc:/icons/mail/256.png", "mailto:", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("calendar", "Calendar", "qrc:/icons/calendar/256.png", "outlookcal:", false, false, true, m_appModel));
     m_appModel->append(new AppItem("notepad", "Notes", "qrc:/icons/notes/256.png", "notepad.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("photos", "Photos", "qrc:/icons/photos/256.png", "ms-photos:", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("music", "Music", "qrc:/icons/music/256.png", "mswindowsmusic:", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("code", "VS Code", "qrc:/icons/vscode/256.png", "code.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("calculatorapp", "Calculator", "qrc:/icons/calculator/256.png", "calc.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("winstore.app", "Store", "qrc:/icons/appstore/256.png", "ms-windows-store:", false, false, true, m_appModel));
     m_appModel->append(new AppItem("systemsettings", "Settings", "qrc:/icons/system-preferences/256.png", "ms-settings:", false, false, true, m_appModel));
     saveApps();
 }

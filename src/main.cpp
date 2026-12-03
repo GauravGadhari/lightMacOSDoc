@@ -16,6 +16,10 @@
 #include "dwm_thumbnail_item.h"
 #include "win_icon_provider.h"
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 static void fileMessageHandler(QtMsgType type, const QMessageLogContext &, const QString &msg) {
     QFile f(QDir::tempPath() + "/macos-dock-windows.log");
     if (f.open(QIODevice::Append | QIODevice::Text)) {
@@ -36,8 +40,23 @@ int main(int argc, char *argv[]) {
     QLockFile lockFile(lockPath);
     lockFile.setStaleLockTime(0);
     if (!lockFile.tryLock(200)) {
-        qWarning() << "[macOS Dock] Another instance is already running.";
-        return 0;
+        qint64 oldPid = 0;
+        QString host, appName;
+        if (lockFile.getLockInfo(&oldPid, &host, &appName) && oldPid > 0) {
+            qInfo() << "[macOS Dock] Replacing existing instance PID:" << oldPid;
+#ifdef Q_OS_WIN
+            HANDLE hProc = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, static_cast<DWORD>(oldPid));
+            if (hProc) {
+                TerminateProcess(hProc, 0);
+                WaitForSingleObject(hProc, 2000);
+                CloseHandle(hProc);
+            }
+#endif
+        }
+        if (!lockFile.tryLock(500)) {
+            qWarning() << "[macOS Dock] Could not acquire lock after replacing old instance.";
+            return 0;
+        }
     }
 
     QQuickWindow::setDefaultAlphaBuffer(true);
