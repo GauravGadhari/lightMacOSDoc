@@ -1,13 +1,11 @@
 #include "win_icon_provider.h"
 #include <QUrl>
 #include <QFileInfo>
-#include <cstring>
+#include <QSettings>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <shellapi.h>
-#include <commctrl.h>
-#include <commoncontrols.h>
 #endif
 
 WinIconProvider::WinIconProvider()
@@ -15,12 +13,41 @@ WinIconProvider::WinIconProvider()
 {
 }
 
+static QString resolveExePath(const QString &input) {
+    if (QFileInfo::exists(input)) return input;
+
+#ifdef Q_OS_WIN
+    // Check Windows App Paths registry (handles chrome.exe, msedge.exe, etc. regardless of install dir)
+    QString baseName = QFileInfo(input).fileName();
+    QString regKeys[] = {
+        QStringLiteral("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%1").arg(baseName),
+        QStringLiteral("HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%1").arg(baseName)
+    };
+    for (const QString &key : regKeys) {
+        QSettings reg(key, QSettings::NativeFormat);
+        QString val = reg.value(QStringLiteral(".")).toString().remove('"').trimmed();
+        if (!val.isEmpty() && QFileInfo::exists(val)) {
+            return val;
+        }
+    }
+
+    // Fallback to PATH search
+    wchar_t found[MAX_PATH] = {0};
+    std::wstring wName = baseName.toStdWString();
+    if (SearchPathW(nullptr, wName.c_str(), nullptr, MAX_PATH, found, nullptr) > 0) {
+        return QString::fromWCharArray(found);
+    }
+#endif
+    return input;
+}
+
 QImage WinIconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize) {
-    QString exePath = QUrl::fromPercentEncoding(id.toUtf8()).trimmed();
-    if (exePath.isEmpty()) {
+    QString rawPath = QUrl::fromPercentEncoding(id.toUtf8()).trimmed();
+    if (rawPath.isEmpty()) {
         return QImage();
     }
 
+    QString exePath = resolveExePath(rawPath);
     int targetSize = (requestedSize.width() > 0) ? requestedSize.width() : 128;
 
     {
@@ -46,7 +73,6 @@ QImage WinIconProvider::extractIconFromExe(const QString &exePath, int desiredSi
     std::wstring wPath = exePath.toStdWString();
     HICON hIcon = nullptr;
 
-    // Try PrivateExtractIconsW for high-res (128x128 or 256x256) icon
     UINT iconId = 0;
     UINT extracted = PrivateExtractIconsW(wPath.c_str(), 0, desiredSize, desiredSize, &hIcon, &iconId, 1, LR_LOADFROMFILE);
     if (extracted == 0 || !hIcon) {
@@ -60,47 +86,8 @@ QImage WinIconProvider::extractIconFromExe(const QString &exePath, int desiredSi
         return QImage();
     }
 
-    ICONINFO iconInfo{};
-    if (!GetIconInfo(hIcon, &iconInfo)) {
-        DestroyIcon(hIcon);
-        return QImage();
-    }
-
-    BITMAP bm{};
-    GetObjectW(iconInfo.hbmColor ? iconInfo.hbmColor : iconInfo.hbmMask, sizeof(bm), &bm);
-    int w = bm.bmWidth;
-    int h = iconInfo.hbmColor ? bm.bmHeight : bm.bmHeight / 2;
-
-    QImage result(w, h, QImage::Format_ARGB32_Premultiplied);
-    result.fill(Qt::transparent);
-
-    HDC screenDC = GetDC(nullptr);
-    HDC memDC = CreateCompatibleDC(screenDC);
-
-    BITMAPINFO bmi{};
-    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    bmi.bmiHeader.biWidth = w;
-    bmi.bmiHeader.biHeight = -h; // top-down
-    bmi.bmiHeader.biPlanes = 1;
-    bmi.bmiHeader.biBitCount = 32;
-    bmi.bmiHeader.biCompression = BI_RGB;
-
-    void *bits = nullptr;
-    HBITMAP dib = CreateDIBSection(memDC, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
-    if (dib && bits) {
-        HGDIOBJ oldBmp = SelectObject(memDC, dib);
-        DrawIconEx(memDC, 0, 0, hIcon, w, h, 0, nullptr, DI_NORMAL);
-        memcpy(result.bits(), bits, static_cast<size_t>(w) * h * 4);
-        SelectObject(memDC, oldBmp);
-        DeleteObject(dib);
-    }
-
-    DeleteDC(memDC);
-    ReleaseDC(nullptr, screenDC);
-    if (iconInfo.hbmColor) DeleteObject(iconInfo.hbmColor);
-    if (iconInfo.hbmMask) DeleteObject(iconInfo.hbmMask);
+    QImage result = QImage::fromHICON(hIcon);
     DestroyIcon(hIcon);
-
     return result;
 #else
     Q_UNUSED(exePath);

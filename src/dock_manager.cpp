@@ -441,6 +441,14 @@ void DockManager::loadApps() {
         initDefaultApps();
         return;
     }
+    // Auto-migrate stale/broken icon configs from earlier builds
+    for (const QJsonValue &v : arr) {
+        QString iconStr = v.toObject()["icon"].toString();
+        if (iconStr == "qrc:/icons/chrome/256.png" || iconStr == "qrc:/icons/settings/256.png") {
+            initDefaultApps();
+            return;
+        }
+    }
     for (const QJsonValue &v : arr) {
         QJsonObject obj = v.toObject();
         auto *item = new AppItem(
@@ -477,11 +485,11 @@ void DockManager::saveApps() {
 
 void DockManager::initDefaultApps() {
     m_appModel->append(new AppItem("explorer", "Explorer", "qrc:/icons/finder/256.png", "explorer.exe", false, false, true, m_appModel));
-    m_appModel->append(new AppItem("chrome", "Chrome", "image://winicon/C:/Program Files/Google/Chrome/Application/chrome.exe", "chrome.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("chrome", "Chrome", "image://winicon/chrome.exe", "chrome.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("msedge", "Edge", "qrc:/icons/safari/256.png", "msedge.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("notepad", "Notes", "qrc:/icons/notes/256.png", "notepad.exe", false, false, true, m_appModel));
     m_appModel->append(new AppItem("calculatorapp", "Calculator", "qrc:/icons/calculator/256.png", "calc.exe", false, false, true, m_appModel));
-    m_appModel->append(new AppItem("systemsettings", "Settings", "qrc:/icons/settings/256.png", "ms-settings:", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("systemsettings", "Settings", "qrc:/icons/system-preferences/256.png", "ms-settings:", false, false, true, m_appModel));
     saveApps();
 }
