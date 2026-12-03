@@ -551,7 +551,13 @@ Item {
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton) {
                 dockManager.dismissAllMenus();
-                contextMenu.popup(mouse.x, mouse.y);
+                var win = root.Window.window;
+                if (win && win.contentItem) {
+                    var pt = mapToItem(win.contentItem, mouse.x, mouse.y);
+                    contextMenu.popup(win.contentItem, pt.x, pt.y);
+                } else {
+                    contextMenu.popup(mouse.x, mouse.y);
+                }
             }
         }
     }
