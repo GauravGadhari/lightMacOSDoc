@@ -229,7 +229,7 @@ void DockManager::refreshWindows() {
         for (AppItem *item : m_appModel->items()) {
             if (!item) continue;
             QString itemId = item->id().toLower();
-            QString itemExec = QFileInfo(item->exec()).baseName().toLower();
+            QString itemExec = QFileInfo(item->execCommand()).baseName().toLower();
             if (itemId == exeName || (!itemExec.isEmpty() && itemExec == exeName)) {
                 assigned[item].append(w);
                 matched = true;
@@ -262,17 +262,17 @@ void DockManager::refreshWindows() {
         QString exePath = wins.first().value("exePath").toString();
         QString iconUrl = "image://winicon/" + QString::fromUtf8(QUrl::toPercentEncoding(exePath));
 
-        auto *newItem = new AppItem(exeName, QFileInfo(exePath).baseName(), iconUrl, exePath, false, m_appModel);
+        auto *newItem = new AppItem(exeName, QFileInfo(exePath).baseName(), iconUrl, exePath, false, false, false, m_appModel);
         QVariantList wList;
         for (const auto &w : wins) wList.append(w);
         newItem->setWindows(wList);
-        m_appModel->appendItem(newItem);
+        m_appModel->append(newItem);
     }
 
     // Remove unpinned items with 0 windows
     for (int i = m_appModel->size() - 1; i >= 0; --i) {
         AppItem *item = m_appModel->at(i);
-        if (item && !item->pinned() && item->windowCount() == 0) {
+        if (item && !item->isPinned() && item->windowCount() == 0) {
             m_appModel->removeAt(i);
         }
     }
@@ -297,7 +297,7 @@ void DockManager::launchOrToggleApp(const QString &appId) {
         m_launchingAppIds.insert(appId);
         emit appLaunchStarted(appId);
         emit hasLaunchingAppChanged();
-        launchApp(target->exec());
+        launchApp(target->execCommand());
     }
 }
 
@@ -374,7 +374,7 @@ void DockManager::quitApp(const QString &appId) {
 void DockManager::pinApp(const QString &appId) {
     for (AppItem *item : m_appModel->items()) {
         if (item && item->id() == appId) {
-            item->setPinned(true);
+            item->setIsPinned(true);
             saveApps();
             break;
         }
@@ -385,7 +385,7 @@ void DockManager::unpinApp(const QString &appId) {
     for (int i = 0; i < m_appModel->size(); ++i) {
         AppItem *item = m_appModel->at(i);
         if (item && item->id() == appId) {
-            item->setPinned(false);
+            item->setIsPinned(false);
             if (item->windowCount() == 0) {
                 m_appModel->removeAt(i);
             }
@@ -409,8 +409,8 @@ void DockManager::handleDrop(const QVariantList &urls, const QString &text, int 
         if (localPath.endsWith(".exe", Qt::CaseInsensitive)) {
             QFileInfo fi(localPath);
             QString iconUrl = "image://winicon/" + QString::fromUtf8(QUrl::toPercentEncoding(localPath));
-            auto *item = new AppItem(fi.baseName().toLower(), fi.baseName(), iconUrl, localPath, true, m_appModel);
-            m_appModel->appendItem(item);
+            auto *item = new AppItem(fi.baseName().toLower(), fi.baseName(), iconUrl, localPath, false, false, true, m_appModel);
+            m_appModel->append(item);
             saveApps();
         }
     }
@@ -441,22 +441,24 @@ void DockManager::loadApps() {
             obj["title"].toString(),
             obj["icon"].toString(),
             obj["exec"].toString(),
+            false,
+            false,
             obj["pinned"].toBool(true),
             m_appModel
         );
-        m_appModel->appendItem(item);
+        m_appModel->append(item);
     }
 }
 
 void DockManager::saveApps() {
     QJsonArray arr;
     for (AppItem *item : m_appModel->items()) {
-        if (!item || !item->pinned()) continue;
+        if (!item || !item->isPinned()) continue;
         QJsonObject obj;
         obj["id"] = item->id();
         obj["title"] = item->title();
         obj["icon"] = item->icon();
-        obj["exec"] = item->exec();
+        obj["exec"] = item->execCommand();
         obj["pinned"] = true;
         arr.append(obj);
     }
@@ -467,8 +469,8 @@ void DockManager::saveApps() {
 }
 
 void DockManager::initDefaultApps() {
-    m_appModel->appendItem(new AppItem("explorer", "Explorer", "qrc:/icons/finder/256.png", "explorer.exe", true, m_appModel));
-    m_appModel->appendItem(new AppItem("chrome", "Chrome", "qrc:/icons/chrome/256.png", "chrome.exe", true, m_appModel));
-    m_appModel->appendItem(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", true, m_appModel));
+    m_appModel->append(new AppItem("explorer", "Explorer", "qrc:/icons/finder/256.png", "explorer.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("chrome", "Chrome", "qrc:/icons/chrome/256.png", "chrome.exe", false, false, true, m_appModel));
+    m_appModel->append(new AppItem("windowsterminal", "Terminal", "qrc:/icons/terminal/256.png", "wt.exe", false, false, true, m_appModel));
     saveApps();
 }
