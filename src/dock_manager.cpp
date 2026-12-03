@@ -17,6 +17,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <psapi.h>
+#include <dwmapi.h>
 
 static DockManager *g_dockManagerInstance = nullptr;
 
@@ -43,7 +44,13 @@ static BOOL CALLBACK EnumWindowsCallback(HWND hwnd, LPARAM lParam) {
     LONG exStyle = GetWindowLongW(hwnd, GWL_EXSTYLE);
     if (exStyle & WS_EX_TOOLWINDOW) return TRUE;
 
-    // Skip cloaked UWP/system windows
+    // Skip cloaked UWP/system windows (e.g. Touch Keyboard, hidden Settings, Widgets)
+    DWORD cloaked = 0;
+    if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked != 0) {
+        return TRUE;
+    }
+
+    // Skip owned windows unless they explicitly have WS_EX_APPWINDOW
     HWND owner = GetWindow(hwnd, GW_OWNER);
     if (owner != nullptr && !(exStyle & WS_EX_APPWINDOW)) return TRUE;
 
@@ -70,7 +77,10 @@ static BOOL CALLBACK EnumWindowsCallback(HWND hwnd, LPARAM lParam) {
 
     QFileInfo fi(exePath);
     QString exeName = fi.baseName().toLower();
-    if (exeName == "applicationframehost" || exeName == "shellexperiencehost" || exeName == "searchhost") {
+    if (exeName == "applicationframehost" || exeName == "shellexperiencehost" ||
+        exeName == "searchhost" || exeName == "textinputhost" ||
+        exeName == "startmenuexperiencehost" || exeName == "lockapp" ||
+        exeName == "widgets" || exeName == "widgetboard") {
         return TRUE;
     }
 
