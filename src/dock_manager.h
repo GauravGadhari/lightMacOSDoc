@@ -69,6 +69,7 @@ signals:
     void mouseLeftWindow();
     void appLaunchStarted(const QString &appId);
     void appLaunchFinished(const QString &appId);
+    void appSwitched(const QString &appId);
     void settingsRequested();
 
 protected:

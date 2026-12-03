@@ -184,6 +184,13 @@ Window {
         hoverEnabled: true
         z: -1
 
+        // Windows WS_EX_LAYERED passes mouse events through 0-alpha pixels;
+        // 1% alpha is invisible to the eye but catches hover at the bottom edge.
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.01)
+        }
+
         onEntered: {
             if (!root.dockVisible) {
                 root.dockVisible = true;
