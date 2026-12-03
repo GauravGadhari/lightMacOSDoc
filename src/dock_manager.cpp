@@ -409,13 +409,28 @@ void DockManager::handleDrop(const QVariantList &urls, const QString &text, int 
     Q_UNUSED(afterDivider);
     for (const QVariant &u : urls) {
         QString localPath = QUrl(u.toString()).toLocalFile();
-        if (localPath.endsWith(".exe", Qt::CaseInsensitive)) {
-            QFileInfo fi(localPath);
-            QString iconUrl = "image://winicon/" + QString::fromUtf8(QUrl::toPercentEncoding(localPath));
-            auto *item = new AppItem(fi.baseName().toLower(), fi.baseName(), iconUrl, localPath, false, false, true, m_appModel);
-            m_appModel->append(item);
-            saveApps();
+        if (localPath.isEmpty()) continue;
+
+        QFileInfo fi(localPath);
+        // Resolve Windows .lnk shortcuts to their target executable/file
+        if (fi.suffix().compare("lnk", Qt::CaseInsensitive) == 0) {
+            QString target = fi.symLinkTarget();
+            if (!target.isEmpty() && QFileInfo::exists(target)) {
+                localPath = target;
+                fi = QFileInfo(localPath);
+            }
         }
+
+        if (!fi.exists()) continue;
+
+        QString title = fi.completeBaseName();
+        if (title.isEmpty()) title = fi.fileName();
+        QString id = title.toLower();
+        QString iconUrl = "image://winicon/" + QString::fromUtf8(QUrl::toPercentEncoding(localPath));
+
+        auto *item = new AppItem(id, title, iconUrl, localPath, false, false, true, m_appModel);
+        m_appModel->append(item);
+        saveApps();
     }
 }
 
