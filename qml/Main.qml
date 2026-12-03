@@ -179,7 +179,7 @@ Window {
         id: edgeTrigger
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        y: 0
         height: 6
         hoverEnabled: true
         z: -1
