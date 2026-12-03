@@ -272,9 +272,11 @@ Item {
         }
 
         onExited: {
-            root.dockMouseX = null;
-            if (!root.isPreviewHovered) {
-                root.isMouseInside = false;
+            if (!dockManager.isMenuOpen) {
+                root.dockMouseX = null;
+                if (!root.isPreviewHovered) {
+                    root.isMouseInside = false;
+                }
             }
         }
     }
@@ -303,7 +305,7 @@ Item {
         }
 
         onExited: {
-            if (!root.isPreviewHovered) {
+            if (!dockManager.isMenuOpen && !root.isPreviewHovered) {
                 root.isMouseInside = false;
             }
         }

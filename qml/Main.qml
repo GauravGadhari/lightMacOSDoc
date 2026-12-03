@@ -20,10 +20,10 @@ Window {
     HoverHandler {
         id: windowHoverHandler
         onHoveredChanged: {
-            if (!hovered) {
+            if (!hovered && !dockManager.isMenuOpen) {
                 dockContainer.isMouseInside = false;
                 dockContainer.dockMouseX = null;
-                if (!dockManager.isMenuOpen && root.dockVisible) {
+                if (root.dockVisible) {
                     autoHideTimer.interval = 500;
                     autoHideTimer.restart();
                 }
@@ -246,15 +246,20 @@ Window {
     Connections {
         target: dockManager
         function onMouseLeftWindow() {
+            if (dockManager.isMenuOpen) return;
             dockContainer.isMouseInside = false;
             dockContainer.dockMouseX = null;
-            if (!dockManager.isMenuOpen && root.dockVisible) {
+            if (root.dockVisible) {
                 autoHideTimer.interval = 400;
                 autoHideTimer.restart();
             }
         }
         function onIsMenuOpenChanged() {
             if (!dockManager.isMenuOpen) {
+                if (!windowHoverHandler.hovered) {
+                    dockContainer.isMouseInside = false;
+                    dockContainer.dockMouseX = null;
+                }
                 if (!dockContainer.isMouseInside && root.dockVisible) {
                     autoHideTimer.interval = 500;
                     autoHideTimer.restart();
