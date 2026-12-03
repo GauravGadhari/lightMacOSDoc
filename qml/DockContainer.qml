@@ -169,19 +169,20 @@ Item {
 
                 // ── LIVE distance, using visual center so swaps have zero magnification jump ──
                 var targetW = root.baseWidth;
-                if (root.dockMouseX !== null && (!dockItem.appData || !dockItem.appData.isRemoving)) {
+                var effectiveMouseX = dockManager.isMenuOpen ? null : root.dockMouseX;
+                if (effectiveMouseX !== null && (!dockItem.appData || !dockItem.appData.isRemoving)) {
                     if (dockItem.isDragging) {
                         targetW = root.calcTargetWidth(0);
                     } else {
                         var imgCenter = dockItem.mapToItem(null, dockItem.width / 2, 0);
                         var visualCenterX = imgCenter.x + dockItem.swapSlideX;
-                        var dist = Math.abs(root.dockMouseX - visualCenterX);
+                        var dist = Math.abs(effectiveMouseX - visualCenterX);
                         targetW = root.calcTargetWidth(dist);
                     }
                 }
 
                 var nextW = root.tickSpring(delta_time, dockItem.lastWidth, dockItem.currentWidth, targetW, 0.12, 0.47, 0.01);
-                if (root.dockMouseX === null && Math.abs(dockItem.currentWidth - root.baseWidth) < 0.05 && Math.abs(nextW - root.baseWidth) < 0.05) {
+                if (effectiveMouseX === null && Math.abs(dockItem.currentWidth - root.baseWidth) < 0.05 && Math.abs(nextW - root.baseWidth) < 0.05) {
                     if (dockItem.currentWidth !== root.baseWidth) {
                         dockItem.lastWidth = root.baseWidth;
                         dockItem.currentWidth = root.baseWidth;
@@ -197,7 +198,7 @@ Item {
             // Force Row to reposition siblings when widths change
             if (needsLayout) {
                 itemsRow.forceLayout();
-            } else if (root.dockMouseX === null && !draggedInstance) {
+            } else if ((root.dockMouseX === null || dockManager.isMenuOpen) && !draggedInstance) {
                 // All icons have reached base width and mouse is away — sleep ticker to save CPU
                 physicsTicker.running = false;
             }
@@ -267,14 +268,17 @@ Item {
         z: 0
 
         onPositionChanged: (mouse) => {
+            if (dockManager.isMenuOpen) return;
             var pt = mapToItem(null, mouse.x, mouse.y);
             root.dockMouseX = pt.x;
         }
 
         onExited: {
-            root.dockMouseX = null;
-            if (!root.isPreviewHovered) {
-                root.isMouseInside = false;
+            if (!dockManager.isMenuOpen) {
+                root.dockMouseX = null;
+                if (!root.isPreviewHovered) {
+                    root.isMouseInside = false;
+                }
             }
         }
     }
@@ -303,12 +307,13 @@ Item {
         }
 
         onExited: {
-            if (!root.isPreviewHovered) {
+            if (!dockManager.isMenuOpen && !root.isPreviewHovered) {
                 root.isMouseInside = false;
             }
         }
 
         onPositionChanged: (mouse) => {
+            if (dockManager.isMenuOpen) return;
             var pt = mapToItem(null, mouse.x, mouse.y);
             root.dockMouseX = pt.x;
             root.isMouseInside = true;

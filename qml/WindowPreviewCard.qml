@@ -29,7 +29,7 @@ Item {
     }
 
     // Hover state for subtle interactive feel
-    property bool isHovered: cardMouse.containsMouse
+    property bool isHovered: cardMouse.containsMouse || closeMouse.containsMouse
 
     scale: isHovered ? 1.035 : 1.0
     Behavior on scale {
@@ -108,6 +108,71 @@ Item {
             if (mgr) {
                 mgr.activateWindow(root.windowId);
                 mgr.dismissAllMenus();
+            }
+        }
+    }
+
+    // ── Top-Right Close (×) Button ──
+    Rectangle {
+        id: closeBtn
+        width: 24
+        height: 24
+        radius: 12
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 8
+        anchors.rightMargin: 8
+        z: 20
+
+        opacity: root.isHovered ? 1.0 : 0.0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+        color: closeMouse.containsMouse ? "#FF3B30" : Qt.rgba(0.12, 0.12, 0.14, 0.85)
+        border.color: Qt.rgba(1, 1, 1, closeMouse.containsMouse ? 0.4 : 0.25)
+        border.width: 1
+        Behavior on color { ColorAnimation { duration: 120 } }
+
+        scale: closeMouse.pressed ? 0.9 : (closeMouse.containsMouse ? 1.08 : 1.0)
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+
+        // Crisp vector '×'
+        Item {
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 1.6
+                radius: 0.8
+                color: "#FFFFFF"
+                rotation: 45
+                antialiasing: true
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 1.6
+                radius: 0.8
+                color: "#FFFFFF"
+                rotation: -45
+                antialiasing: true
+            }
+        }
+
+        MouseArea {
+            id: closeMouse
+            anchors.fill: parent
+            anchors.margins: -4
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: (mouse) => {
+                mouse.accepted = true;
+                var mgr = root.dockManagerRef || (typeof dockManager !== "undefined" ? dockManager : null);
+                if (mgr) {
+                    mgr.closeWindowById(root.windowId);
+                }
             }
         }
     }
