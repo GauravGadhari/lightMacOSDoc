@@ -1,0 +1,64 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickWindow>
+#include <QScreen>
+#include <QIcon>
+#include <QLockFile>
+#include <QDir>
+#include <QPixmapCache>
+#include <QDebug>
+
+#include "dock_manager.h"
+#include "dwm_thumbnail_item.h"
+#include "win_icon_provider.h"
+
+int main(int argc, char *argv[]) {
+    QGuiApplication app(argc, argv);
+    app.setApplicationName("macOS Dock");
+    app.setOrganizationName("Antigravity");
+    app.setWindowIcon(QIcon(":/icons/finder/256.png"));
+
+    QString lockPath = QDir::tempPath() + "/macos-dock-windows.lock";
+    QLockFile lockFile(lockPath);
+    lockFile.setStaleLockTime(0);
+    if (!lockFile.tryLock(200)) {
+        qWarning() << "[macOS Dock] Another instance is already running.";
+        return 0;
+    }
+
+    QQuickWindow::setDefaultAlphaBuffer(true);
+    qmlRegisterType<DwmThumbnailItem>("MacDock.Windows", 1, 0, "DwmThumbnailItem");
+
+    DockManager dockManager;
+    QScreen *screen = QGuiApplication::primaryScreen();
+    int screenWidth = screen ? screen->geometry().width() : 1920;
+    int screenHeight = screen ? screen->geometry().height() : 1080;
+
+    QQmlApplicationEngine engine;
+    QPixmapCache::setCacheLimit(16 * 1024);
+
+    auto *iconProvider = new WinIconProvider();
+    engine.addImageProvider(QStringLiteral("winicon"), iconProvider);
+    dockManager.setQmlEngine(&engine);
+
+    engine.rootContext()->setContextProperty("isWayland", false);
+    engine.rootContext()->setContextProperty("isWindows", true);
+    engine.rootContext()->setContextProperty("dockManager", &dockManager);
+    engine.rootContext()->setContextProperty("realScreenWidth", screenWidth);
+    engine.rootContext()->setContextProperty("realScreenHeight", screenHeight);
+
+    const QUrl url(QStringLiteral("qrc:/qml/Main.qml"));
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
+                     &app, [url, &dockManager](QObject *obj, const QUrl &objUrl) {
+        if (!obj && url == objUrl) {
+            QCoreApplication::exit(-1);
+        }
+        if (auto *window = qobject_cast<QQuickWindow*>(obj)) {
+            dockManager.setWindow(window);
+        }
+    }, Qt::QueuedConnection);
+
+    engine.load(url);
+    return app.exec();
+}
