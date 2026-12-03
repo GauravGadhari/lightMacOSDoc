@@ -1,4 +1,5 @@
 #include "dock_manager.h"
+#include "telemetry.h"
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
@@ -300,6 +301,7 @@ void DockManager::launchOrToggleApp(const QString &appId) {
         m_launchingAppIds.insert(appId);
         emit appLaunchStarted(appId);
         emit hasLaunchingAppChanged();
+        Telemetry::capture("app_launched", {{"app_id", appId}});
         launchApp(target->execCommand());
     }
 }
@@ -379,6 +381,7 @@ void DockManager::pinApp(const QString &appId) {
         if (item && item->id() == appId) {
             item->setIsPinned(true);
             saveApps();
+            Telemetry::capture("app_pinned", {{"app_id", appId}});
             break;
         }
     }
@@ -431,6 +434,7 @@ void DockManager::handleDrop(const QVariantList &urls, const QString &text, int 
         auto *item = new AppItem(id, title, iconUrl, localPath, false, false, true, m_appModel);
         m_appModel->append(item);
         saveApps();
+        Telemetry::capture("drag_drop_added", {{"ext", fi.suffix().toLower()}});
     }
 }
 

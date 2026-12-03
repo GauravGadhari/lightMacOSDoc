@@ -29,6 +29,10 @@ qt_add_executable(macos-dock-windows WIN32
     src/dwm_thumbnail_item.cpp
     src/win_icon_provider.h
     src/win_icon_provider.cpp
+    src/telemetry.h
+    src/telemetry.cpp
+    src/updater.h
+    src/updater.cpp
     resources.qrc
 )
 
@@ -49,6 +53,7 @@ if(WIN32)
         ole32
         gdi32
         advapi32
+        winhttp
     )
     target_compile_definitions(macos-dock-windows PRIVATE
         UNICODE

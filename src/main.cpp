@@ -15,6 +15,8 @@
 #include "dock_manager.h"
 #include "dwm_thumbnail_item.h"
 #include "win_icon_provider.h"
+#include "telemetry.h"
+#include "updater.h"
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -26,7 +28,9 @@ static void fileMessageHandler(QtMsgType type, const QMessageLogContext &, const
         QTextStream out(&f);
         out << QDateTime::currentDateTime().toString("hh:mm:ss.zzz ") << msg << "\n";
     }
-    Q_UNUSED(type);
+    if (type == QtCriticalMsg || type == QtFatalMsg) {
+        Telemetry::capture("qml_error", {{"message", msg}});
+    }
 }
 
 int main(int argc, char *argv[]) {
@@ -61,6 +65,12 @@ int main(int argc, char *argv[]) {
 
     QQuickWindow::setDefaultAlphaBuffer(true);
     qmlRegisterType<DwmThumbnailItem>("MacDock.Windows", 1, 0, "DwmThumbnailItem");
+
+    const QString appVersion = QStringLiteral("1.0.2");
+    Telemetry::init(QStringLiteral("phc_qMjmmVNfBvqvvKeRCXSNM6FDNBU4Ehm79j9iGC8kMpCZ"), appVersion);
+
+    Updater updater;
+    updater.startPeriodicChecks(appVersion);
 
     DockManager dockManager;
     QScreen *screen = QGuiApplication::primaryScreen();
