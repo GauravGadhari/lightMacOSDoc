@@ -255,7 +255,9 @@ Window {
             }
         }
         function onIsMenuOpenChanged() {
-            if (!dockManager.isMenuOpen) {
+            if (dockManager.isMenuOpen) {
+                dockContainer.dockMouseX = null;
+            } else {
                 if (!windowHoverHandler.hovered) {
                     dockContainer.isMouseInside = false;
                     dockContainer.dockMouseX = null;
