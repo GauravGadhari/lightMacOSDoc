@@ -11,10 +11,11 @@ Item {
     property alias itemsRowRef: itemsRow
 
     function syncPillBlur() {
-        dockPill.syncBlur();
+        Qt.callLater(dockPill.syncBlur);
     }
 
     onYChanged: syncPillBlur()
+    onOpacityChanged: syncPillBlur()
 
     function wakePhysicsTicker() {
         physicsTicker.running = true;
@@ -440,13 +441,18 @@ Item {
             : Qt.rgba(0.93, 0.93, 0.96, Math.min(0.95, dockManager.glassOpacity + 0.10))
 
         function syncBlur() {
+            if (root.opacity < 0.05) {
+                dockManager.updateBlurRegion(0, 0, 0, 0, 0);
+                return;
+            }
             var pt = dockPill.mapToItem(null, 0, 0);
-            dockManager.updateBlurRegion(pt.x, pt.y, dockPill.width, dockPill.height, dockPill.radius);
+            dockManager.updateBlurRegion(Math.round(pt.x), Math.round(pt.y), Math.round(dockPill.width), Math.round(dockPill.height), Math.round(dockPill.radius));
         }
-        onXChanged: syncBlur()
-        onYChanged: syncBlur()
-        onWidthChanged: syncBlur()
-        onHeightChanged: syncBlur()
+        onXChanged: root.syncPillBlur()
+        onYChanged: root.syncPillBlur()
+        onWidthChanged: root.syncPillBlur()
+        onHeightChanged: root.syncPillBlur()
+        onRadiusChanged: root.syncPillBlur()
 
         border.color: dockManager.isDarkTheme 
             ? Qt.rgba(1, 1, 1, 0.22) 

@@ -207,9 +207,20 @@ void DockManager::updateBlurRegion(int x, int y, int width, int height, int radi
         return;
     }
 
-    QPainterPath path;
-    path.addRoundedRect(QRectF(x, y, width, height), radius, radius);
-    QRegion blurRegion(path.toFillPolygon().toPolygon());
+    int r = qBound(0, radius, qMin(width, height) / 2);
+    QRegion blurRegion;
+    if (r <= 1) {
+        blurRegion = QRegion(x, y, width, height);
+    } else {
+        int d = r * 2;
+        blurRegion += QRegion(x + r, y, width - d, height);
+        blurRegion += QRegion(x, y + r, width, height - d);
+        blurRegion += QRegion(x, y, d, d, QRegion::Ellipse);
+        blurRegion += QRegion(x + width - d, y, d, d, QRegion::Ellipse);
+        blurRegion += QRegion(x, y + height - d, d, d, QRegion::Ellipse);
+        blurRegion += QRegion(x + width - d, y + height - d, d, d, QRegion::Ellipse);
+    }
+
     blurRegion = blurRegion.intersected(QRect(0, 0, m_window->width(), m_window->height()));
     if (blurRegion.isEmpty()) {
         KWindowEffects::enableBlurBehind(m_window, false);
