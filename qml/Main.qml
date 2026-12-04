@@ -58,8 +58,6 @@ Window {
 
         onStarted: {
             dockManager.dismissAllMenus();
-            dockContainer.blurSuspended = true;
-            dockManager.updateBlurRegion(0, 0, 0, 0, 0);
         }
 
         onFinished: {
@@ -87,12 +85,9 @@ Window {
 
         onStarted: {
             dockManager.dismissAllMenus();
-            dockContainer.blurSuspended = true;
-            dockManager.updateBlurRegion(0, 0, 0, 0, 0);
         }
 
         onFinished: {
-            dockContainer.blurSuspended = false;
             dockContainer.syncPillBlur();
             dockContainer.requestMaskUpdate();
             if (!dockContainer.isMouseInside && !dockManager.isDockPinned) {

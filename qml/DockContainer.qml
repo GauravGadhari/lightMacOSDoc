@@ -8,12 +8,13 @@ Item {
     property bool isMouseInside: false
     property bool isReady: false  // becomes true after initial items populate (no morph-in on startup)
     property bool isAnyDragging: false
-    property bool blurSuspended: false
     property alias itemsRowRef: itemsRow
 
     function syncPillBlur() {
         dockPill.syncBlur();
     }
+
+    onYChanged: syncPillBlur()
 
     function wakePhysicsTicker() {
         physicsTicker.running = true;
@@ -439,7 +440,6 @@ Item {
             : Qt.rgba(0.93, 0.93, 0.96, Math.min(0.95, dockManager.glassOpacity + 0.10))
 
         function syncBlur() {
-            if (root.blurSuspended) return;
             var pt = dockPill.mapToItem(null, 0, 0);
             dockManager.updateBlurRegion(pt.x, pt.y, dockPill.width, dockPill.height, dockPill.radius);
         }
