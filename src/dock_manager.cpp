@@ -37,6 +37,17 @@ DockManager::DockManager(QObject *parent) : QObject(parent) {
 
     QSettings settings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock"));
     m_isDockPinned = settings.value(QStringLiteral("isDockPinned"), false).toBool();
+    m_isDarkTheme = settings.value(QStringLiteral("isDarkTheme"), true).toBool();
+    m_baseIconWidth = settings.value(QStringLiteral("baseIconWidth"), 57.6).toDouble();
+    m_maxMagnification = settings.value(QStringLiteral("maxMagnification"), 2.0).toDouble();
+    m_zoomSpread = settings.value(QStringLiteral("zoomSpread"), 6.0).toDouble();
+    m_springStiffness = settings.value(QStringLiteral("springStiffness"), 0.12).toDouble();
+    m_springDamping = settings.value(QStringLiteral("springDamping"), 0.47).toDouble();
+    m_bounceEnabled = settings.value(QStringLiteral("bounceEnabled"), true).toBool();
+    m_bounceHeight = settings.value(QStringLiteral("bounceHeight"), 22.0).toDouble();
+    m_zoomTiltDegrees = settings.value(QStringLiteral("zoomTiltDegrees"), 0.0).toDouble();
+    m_glassOpacity = settings.value(QStringLiteral("glassOpacity"), 0.44).toDouble();
+    m_dockRadius = settings.value(QStringLiteral("dockRadius"), 18.0).toDouble();
 
     if (!loadApps()) {
         initDefaultApps();
@@ -2046,17 +2057,100 @@ void DockManager::toggleAutostart() {
 }
 
 void DockManager::setBaseIconWidth(double width) {
-    if (m_baseIconWidth != width) {
+    if (!qFuzzyCompare(m_baseIconWidth, width)) {
         m_baseIconWidth = width;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("baseIconWidth"), width);
         emit baseIconWidthChanged();
     }
 }
 
 void DockManager::setMaxMagnification(double mag) {
-    if (m_maxMagnification != mag) {
+    if (!qFuzzyCompare(m_maxMagnification, mag)) {
         m_maxMagnification = mag;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("maxMagnification"), mag);
         emit maxMagnificationChanged();
     }
+}
+
+void DockManager::setZoomSpread(double spread) {
+    if (!qFuzzyCompare(m_zoomSpread, spread)) {
+        m_zoomSpread = spread;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("zoomSpread"), spread);
+        emit zoomSpreadChanged();
+    }
+}
+
+void DockManager::setSpringStiffness(double stiffness) {
+    if (!qFuzzyCompare(m_springStiffness, stiffness)) {
+        m_springStiffness = stiffness;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("springStiffness"), stiffness);
+        emit springStiffnessChanged();
+    }
+}
+
+void DockManager::setSpringDamping(double damping) {
+    if (!qFuzzyCompare(m_springDamping, damping)) {
+        m_springDamping = damping;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("springDamping"), damping);
+        emit springDampingChanged();
+    }
+}
+
+void DockManager::setBounceEnabled(bool enabled) {
+    if (m_bounceEnabled != enabled) {
+        m_bounceEnabled = enabled;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("bounceEnabled"), enabled);
+        emit bounceEnabledChanged();
+    }
+}
+
+void DockManager::setBounceHeight(double height) {
+    if (!qFuzzyCompare(m_bounceHeight, height)) {
+        m_bounceHeight = height;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("bounceHeight"), height);
+        emit bounceHeightChanged();
+    }
+}
+
+void DockManager::setZoomTiltDegrees(double deg) {
+    if (!qFuzzyCompare(m_zoomTiltDegrees, deg)) {
+        m_zoomTiltDegrees = deg;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("zoomTiltDegrees"), deg);
+        emit zoomTiltDegreesChanged();
+    }
+}
+
+void DockManager::setGlassOpacity(double opacity) {
+    if (!qFuzzyCompare(m_glassOpacity, opacity)) {
+        m_glassOpacity = opacity;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("glassOpacity"), opacity);
+        emit glassOpacityChanged();
+    }
+}
+
+void DockManager::setDockRadius(double radius) {
+    if (!qFuzzyCompare(m_dockRadius, radius)) {
+        m_dockRadius = radius;
+        QSettings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock")).setValue(QStringLiteral("dockRadius"), radius);
+        emit dockRadiusChanged();
+    }
+}
+
+void DockManager::resetPhysicsDefaults() {
+    setBaseIconWidth(57.6);
+    setMaxMagnification(2.0);
+    setZoomSpread(6.0);
+    setSpringStiffness(0.12);
+    setSpringDamping(0.47);
+    setBounceEnabled(true);
+    setBounceHeight(22.0);
+    setZoomTiltDegrees(0.0);
+    setGlassOpacity(0.44);
+    setDockRadius(18.0);
+}
+
+void DockManager::openSettings() {
+    emit settingsRequested();
 }
 
 void DockManager::launchCommand(const QString &command) {

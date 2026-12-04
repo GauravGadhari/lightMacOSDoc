@@ -250,9 +250,19 @@ Window {
         }
     }
 
+    SettingsDialog {
+        id: settingsDialog
+        visible: false
+    }
+
     // ── Dock Manager Signals Connection ──
     Connections {
         target: dockManager
+        function onSettingsRequested() {
+            settingsDialog.show();
+            settingsDialog.raise();
+            settingsDialog.requestActivate();
+        }
         function onIsDockPinnedChanged() {
             if (dockManager.isDockPinned) {
                 autoHideTimer.stop();

@@ -97,14 +97,14 @@ Item {
         NumberAnimation {
             target: bounceTranslate
             property: "y"
-            from: 0; to: -22; duration: 170
+            from: 0; to: -dockManager.bounceHeight; duration: 170
             easing.type: Easing.OutBack
             easing.overshoot: 1.4
         }
         NumberAnimation {
             target: bounceTranslate
             property: "y"
-            from: -22; to: 0; duration: 200
+            from: -dockManager.bounceHeight; to: 0; duration: 200
             easing.type: Easing.OutBounce
         }
     }
@@ -143,12 +143,14 @@ Item {
     }
 
     function jumpOnce() {
+        if (!dockManager.bounceEnabled) return;
         if (!isLaunching) {
             singleJumpAnim.restart();
         }
     }
 
     function startContinuousJump() {
+        if (!dockManager.bounceEnabled) return;
         singleJumpAnim.stop();
         isLaunching = true;
         launchTimeoutTimer.restart();
@@ -361,6 +363,12 @@ Item {
 
         opacity: Math.max(0.0, root.morphProgress * removalOpacity)
         scale: Math.max(0.01, root.morphProgress * removalScale)
+        rotation: {
+            if (Math.abs(dockManager.zoomTiltDegrees) < 0.01 || dockManager.maxMagnification <= 1.01) return 0;
+            var denom = Math.max(1.0, dockManager.baseIconWidth * (dockManager.maxMagnification - 1.0));
+            var t = Math.max(0.0, Math.min(1.0, (root.currentWidth - dockManager.baseIconWidth) / denom));
+            return t * dockManager.zoomTiltDegrees;
+        }
 
         transform: [
             Translate {
@@ -901,6 +909,16 @@ Item {
         MacMenu {
             id: dockSettingsMenu
             title: "Dock Settings"
+
+            MacMenuItem {
+                text: "Dock Preferences & Physics..."
+                onTriggered: {
+                    dockManager.dismissAllMenus();
+                    dockManager.openSettings();
+                }
+            }
+
+            MacMenuSeparator {}
 
             MacMenuItem {
                 text: dockManager.isDarkTheme ? "Switch to Light Theme" : "Switch to Dark Theme"

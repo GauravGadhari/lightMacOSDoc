@@ -1,20 +1,20 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 
 Window {
     id: settingsWindow
-    title: "System Settings"
-    width: 480
-    height: 380
-    minimumWidth: 420
-    minimumHeight: 340
+    title: "Dock Preferences & Physics"
+    width: 520
+    height: 620
+    minimumWidth: 460
+    minimumHeight: 500
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
 
     property point dragPosition: Qt.point(0, 0)
 
-    // Keyboard Shortcuts to dismiss instantly
     Shortcut {
         sequence: "Escape"
         onActivated: settingsWindow.close()
@@ -24,22 +24,21 @@ Window {
         onActivated: settingsWindow.close()
     }
 
-    // Outer Frosted Glass Window Frame
     Rectangle {
         id: bgBox
         anchors.fill: parent
-        radius: 12
-        color: dockManager.isDarkTheme ? Qt.rgba(0.13, 0.13, 0.15, 0.96) : Qt.rgba(0.96, 0.96, 0.98, 0.96)
-        border.color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(0, 0, 0, 0.15)
-        border.width: 0.8
+        radius: 14
+        color: dockManager.isDarkTheme ? Qt.rgba(0.12, 0.12, 0.14, 0.96) : Qt.rgba(0.96, 0.96, 0.98, 0.96)
+        border.color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+        border.width: 1
 
-        // Draggable Title Bar / Header
+        // ── Draggable Title Bar ──
         Item {
             id: header
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 42
+            height: 44
 
             MouseArea {
                 anchors.fill: parent
@@ -53,244 +52,316 @@ Window {
                 }
             }
 
-            // macOS Traffic Lights (🔴 🟡 🟢)
             Row {
                 anchors.left: parent.left
                 anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 7
 
-                // Red Close Button
                 Rectangle {
-                    width: 12
-                    height: 12
-                    radius: 6
+                    width: 12; height: 12; radius: 6
                     color: closeHover.containsMouse ? "#FF453A" : "#FF5F56"
-                    border.color: "#E0443E"
-                    border.width: 0.5
-
+                    border.color: "#E0443E"; border.width: 0.5
                     MouseArea {
-                        id: closeHover
-                        anchors.fill: parent
-                        hoverEnabled: true
+                        id: closeHover; anchors.fill: parent; hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: settingsWindow.close()
                     }
                 }
-
-                // Yellow Minimize Button
                 Rectangle {
-                    width: 12
-                    height: 12
-                    radius: 6
-                    color: minHover.containsMouse ? "#FFD60A" : "#FFBD2E"
-                    border.color: "#DEA123"
-                    border.width: 0.5
-
-                    MouseArea {
-                        id: minHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: settingsWindow.showMinimized()
-                    }
+                    width: 12; height: 12; radius: 6
+                    color: "#FFBD2E"
+                    border.color: "#DEA123"; border.width: 0.5
                 }
-
-                // Green Zoom Button
                 Rectangle {
-                    width: 12
-                    height: 12
-                    radius: 6
-                    color: zoomHover.containsMouse ? "#30D158" : "#27C93F"
-                    border.color: "#1AAB29"
-                    border.width: 0.5
-
-                    MouseArea {
-                        id: zoomHover
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (settingsWindow.visibility === Window.Maximized) {
-                                settingsWindow.showNormal();
-                            } else {
-                                settingsWindow.showMaximized();
-                            }
-                        }
-                    }
+                    width: 12; height: 12; radius: 6
+                    color: "#27C93F"
+                    border.color: "#1AAB29"; border.width: 0.5
                 }
             }
 
-            // Window Title
             Text {
                 anchors.centerIn: parent
-                text: "System Settings"
+                text: "Dock Preferences & Physics"
                 color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
                 font.family: "SF Pro Display, Inter, Helvetica, sans-serif"
             }
 
-            // Separator line under header
             Rectangle {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 0.8
-                color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.1)
+                height: 1
+                color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
             }
         }
 
-        // Settings Body Container
-        Item {
+        // ── Scrollable Controls Body ──
+        ScrollView {
+            id: scrollArea
             anchors.top: header.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: 20
+            anchors.bottom: footerBar.top
+            anchors.margins: 18
+            clip: true
+            contentWidth: availableWidth
 
             ColumnLayout {
-                anchors.fill: parent
+                width: scrollArea.availableWidth
                 spacing: 16
 
-                // Category: Dock & Magnification
+                // ── Section 1: Size & Zoom ──
+                Text {
+                    text: "Size & Magnification"
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
+                }
+
+                // Base Icon Size
                 ColumnLayout {
-                    spacing: 10
-                    Layout.fillWidth: true
-
-                    Text {
-                        text: "Dock Appearance & Physics"
-                        font.pixelSize: 14
-                        font.weight: Font.Bold
-                        color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
-                    }
-
-                    // Base Icon Size Slider
-                    ColumnLayout {
-                        spacing: 3
-                        Layout.fillWidth: true
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Text {
-                                text: "Base Icon Size:"
-                                font.pixelSize: 12
-                                color: dockManager.isDarkTheme ? "#C0C0C5" : "#444444"
-                            }
-                            Item { Layout.fillWidth: true }
-                            Text {
-                                text: Math.round(dockManager.baseIconWidth) + " px"
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: "#0A84FF"
-                            }
-                        }
-
-                        Slider {
-                            Layout.fillWidth: true
-                            from: 36.0
-                            to: 84.0
-                            value: dockManager.baseIconWidth
-                            stepSize: 1.0
-                            onMoved: dockManager.baseIconWidth = value
-                        }
-                    }
-
-                    // Magnification Multiplier Slider
-                    ColumnLayout {
-                        spacing: 3
-                        Layout.fillWidth: true
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Text {
-                                text: "Magnification Wave Scale (xzoom):"
-                                font.pixelSize: 12
-                                color: dockManager.isDarkTheme ? "#C0C0C5" : "#444444"
-                            }
-                            Item { Layout.fillWidth: true }
-                            Text {
-                                text: dockManager.maxMagnification.toFixed(1) + "x"
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: "#0A84FF"
-                            }
-                        }
-
-                        Slider {
-                            Layout.fillWidth: true
-                            from: 1.0
-                            to: 2.5
-                            value: dockManager.maxMagnification
-                            stepSize: 0.1
-                            onMoved: dockManager.maxMagnification = value
-                        }
-                    }
-
-                    // Theme Toggle
+                    Layout.fillWidth: true; spacing: 2
                     RowLayout {
                         Layout.fillWidth: true
-                        Text {
-                            text: "Frosted Glass Mode:"
-                            font.pixelSize: 12
-                            color: dockManager.isDarkTheme ? "#C0C0C5" : "#444444"
-                        }
+                        Text { text: "Base Icon Size"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
                         Item { Layout.fillWidth: true }
-                        Button {
-                            text: dockManager.isDarkTheme ? "🌙 Dark Mode" : "☀️ Light Mode"
-                            onClicked: dockManager.isDarkTheme = !dockManager.isDarkTheme
-                        }
+                        Text { text: Math.round(dockManager.baseIconWidth) + " px"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 36; to: 84; stepSize: 1
+                        value: dockManager.baseIconWidth
+                        onMoved: dockManager.baseIconWidth = value
                     }
                 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
-                }
-
-                // Category: Linux System Shortcuts
+                // Max Magnification
                 ColumnLayout {
-                    spacing: 8
-                    Layout.fillWidth: true
-
-                    Text {
-                        text: "System Controls"
-                        font.pixelSize: 14
-                        font.weight: Font.Bold
-                        color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
-                    }
-
+                    Layout.fillWidth: true; spacing: 2
                     RowLayout {
-                        spacing: 10
-                        Button {
-                            text: "Open KDE System Settings"
-                            onClicked: {
-                                dockManager.launchCommand("systemsettings");
-                                settingsWindow.close();
-                            }
-                        }
-                        Button {
-                            text: "Open Wallpaper Settings"
-                            onClicked: {
-                                dockManager.launchCommand("systemsettings kcm_desktoptheme || xdg-open /usr/share/wallpapers");
-                                settingsWindow.close();
-                            }
-                        }
+                        Layout.fillWidth: true
+                        Text { text: "Zoom Effect Scale"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: dockManager.maxMagnification.toFixed(2) + "x"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 1.0; to: 2.6; stepSize: 0.05
+                        value: dockManager.maxMagnification
+                        onMoved: dockManager.maxMagnification = value
                     }
                 }
 
-                Item { Layout.fillHeight: true }
+                // Zoom Spread (Wave Width)
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Zoom Wave Spread"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: dockManager.zoomSpread.toFixed(1) + " icons"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 2.5; to: 9.0; stepSize: 0.5
+                        value: dockManager.zoomSpread
+                        onMoved: dockManager.zoomSpread = value
+                    }
+                }
 
-                // Dismiss / Close Button
+                // Rotate / Tilt While Zoomed
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Tilt / Rotate While Zooming"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: dockManager.zoomTiltDegrees.toFixed(0) + "°"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: -18; to: 18; stepSize: 1
+                        value: dockManager.zoomTiltDegrees
+                        onMoved: dockManager.zoomTiltDegrees = value
+                    }
+                }
+
+                Rectangle { Layout.fillWidth: true; height: 1; color: dockManager.isDarkTheme ? Qt.rgba(1,1,1,0.08) : Qt.rgba(0,0,0,0.08) }
+
+                // ── Section 2: Smoothness & Bouncing Physics ──
+                Text {
+                    text: "Smoothness & Bounce Physics"
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
+                }
+
+                // Spring Stiffness (Responsiveness / Smoothness)
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Zoom Smoothness (Spring Stiffness)"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: dockManager.springStiffness.toFixed(2); font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 0.04; to: 0.30; stepSize: 0.01
+                        value: dockManager.springStiffness
+                        onMoved: dockManager.springStiffness = value
+                    }
+                }
+
+                // Spring Damping (Silkiness vs Bouncy)
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Zoom Damping (Lower = Bouncier)"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: dockManager.springDamping.toFixed(2); font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 0.25; to: 0.85; stepSize: 0.01
+                        value: dockManager.springDamping
+                        onMoved: dockManager.springDamping = value
+                    }
+                }
+
+                // Bounce on Click / Launch
                 RowLayout {
                     Layout.fillWidth: true
+                    Text { text: "Bounce Icons on Click / Launch"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                    Item { Layout.fillWidth: true }
+                    Switch {
+                        checked: dockManager.bounceEnabled
+                        onToggled: dockManager.bounceEnabled = checked
+                    }
+                }
+
+                // Bounce Height
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    enabled: dockManager.bounceEnabled
+                    opacity: enabled ? 1.0 : 0.45
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Bounce Height"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(dockManager.bounceHeight) + " px"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 8; to: 42; stepSize: 1
+                        value: dockManager.bounceHeight
+                        onMoved: dockManager.bounceHeight = value
+                    }
+                }
+
+                Rectangle { Layout.fillWidth: true; height: 1; color: dockManager.isDarkTheme ? Qt.rgba(1,1,1,0.08) : Qt.rgba(0,0,0,0.08) }
+
+                // ── Section 3: Glass, Blur & Behavior ──
+                Text {
+                    text: "Appearance & Behavior"
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    color: dockManager.isDarkTheme ? "#FFFFFF" : "#1A1A1A"
+                }
+
+                // Glass Opacity
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Glass Background Opacity"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(dockManager.glassOpacity * 100) + "%"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 0.10; to: 0.85; stepSize: 0.02
+                        value: dockManager.glassOpacity
+                        onMoved: dockManager.glassOpacity = value
+                    }
+                }
+
+                // Corner Radius
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Dock Corner Radius"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(dockManager.dockRadius) + " px"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "#0A84FF" }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 4; to: 28; stepSize: 1
+                        value: dockManager.dockRadius
+                        onMoved: dockManager.dockRadius = value
+                    }
+                }
+
+                // Pin Dock
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "Pin Dock (Keep Always Visible)"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
+                    Item { Layout.fillWidth: true }
+                    Switch {
+                        checked: dockManager.isDockPinned
+                        onToggled: dockManager.isDockPinned = checked
+                    }
+                }
+
+                // Dark / Light Theme
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "Frosted Glass Theme"; font.pixelSize: 12; color: dockManager.isDarkTheme ? "#C8C8CE" : "#444" }
                     Item { Layout.fillWidth: true }
                     Button {
-                        text: "Done"
-                        highlighted: true
-                        onClicked: settingsWindow.close()
+                        text: dockManager.isDarkTheme ? "Dark Glass" : "Light Glass"
+                        onClicked: dockManager.isDarkTheme = !dockManager.isDarkTheme
                     }
+                }
+            }
+        }
+
+        // ── Footer Bar ──
+        Rectangle {
+            id: footerBar
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 54
+            color: "transparent"
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 1
+                color: dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 18
+                anchors.rightMargin: 18
+
+                Button {
+                    text: "Reset Defaults"
+                    onClicked: dockManager.resetPhysicsDefaults()
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "Done"
+                    highlighted: true
+                    onClicked: settingsWindow.close()
                 }
             }
         }

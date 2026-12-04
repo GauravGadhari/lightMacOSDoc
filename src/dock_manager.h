@@ -31,6 +31,14 @@ class DockManager : public QObject {
     Q_PROPERTY(bool isAutostartEnabled READ isAutostartEnabled WRITE setAutostartEnabled NOTIFY autostartEnabledChanged)
     Q_PROPERTY(double baseIconWidth READ baseIconWidth WRITE setBaseIconWidth NOTIFY baseIconWidthChanged)
     Q_PROPERTY(double maxMagnification READ maxMagnification WRITE setMaxMagnification NOTIFY maxMagnificationChanged)
+    Q_PROPERTY(double zoomSpread READ zoomSpread WRITE setZoomSpread NOTIFY zoomSpreadChanged)
+    Q_PROPERTY(double springStiffness READ springStiffness WRITE setSpringStiffness NOTIFY springStiffnessChanged)
+    Q_PROPERTY(double springDamping READ springDamping WRITE setSpringDamping NOTIFY springDampingChanged)
+    Q_PROPERTY(bool bounceEnabled READ bounceEnabled WRITE setBounceEnabled NOTIFY bounceEnabledChanged)
+    Q_PROPERTY(double bounceHeight READ bounceHeight WRITE setBounceHeight NOTIFY bounceHeightChanged)
+    Q_PROPERTY(double zoomTiltDegrees READ zoomTiltDegrees WRITE setZoomTiltDegrees NOTIFY zoomTiltDegreesChanged)
+    Q_PROPERTY(double glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
+    Q_PROPERTY(double dockRadius READ dockRadius WRITE setDockRadius NOTIFY dockRadiusChanged)
     Q_PROPERTY(bool isMenuOpen READ isMenuOpen WRITE setIsMenuOpen NOTIFY isMenuOpenChanged)
     Q_PROPERTY(bool isDockPinned READ isDockPinned WRITE setIsDockPinned NOTIFY isDockPinnedChanged)
     Q_PROPERTY(bool hasLaunchingApp READ hasLaunchingApp NOTIFY hasLaunchingAppChanged)
@@ -46,6 +54,14 @@ public:
     bool isAutostartEnabled() const;
     double baseIconWidth() const { return m_baseIconWidth; }
     double maxMagnification() const { return m_maxMagnification; }
+    double zoomSpread() const { return m_zoomSpread; }
+    double springStiffness() const { return m_springStiffness; }
+    double springDamping() const { return m_springDamping; }
+    bool bounceEnabled() const { return m_bounceEnabled; }
+    double bounceHeight() const { return m_bounceHeight; }
+    double zoomTiltDegrees() const { return m_zoomTiltDegrees; }
+    double glassOpacity() const { return m_glassOpacity; }
+    double dockRadius() const { return m_dockRadius; }
     bool isMenuOpen() const { return m_isMenuOpen; }
     bool isDockPinned() const { return m_isDockPinned; }
     bool hasLaunchingApp() const { return !m_launchingAppIds.isEmpty(); }
@@ -54,6 +70,16 @@ public:
     void setAutostartEnabled(bool enabled);
     void setBaseIconWidth(double width);
     void setMaxMagnification(double mag);
+    void setZoomSpread(double spread);
+    void setSpringStiffness(double stiffness);
+    void setSpringDamping(double damping);
+    void setBounceEnabled(bool enabled);
+    void setBounceHeight(double height);
+    void setZoomTiltDegrees(double deg);
+    void setGlassOpacity(double opacity);
+    void setDockRadius(double radius);
+    Q_INVOKABLE void resetPhysicsDefaults();
+    Q_INVOKABLE void openSettings();
     Q_INVOKABLE void setIsMenuOpen(bool open);
     Q_INVOKABLE void setIsDockPinned(bool pinned);
     Q_INVOKABLE void toggleDockPinned();
@@ -105,6 +131,15 @@ signals:
     void autostartEnabledChanged();
     void baseIconWidthChanged();
     void maxMagnificationChanged();
+    void zoomSpreadChanged();
+    void springStiffnessChanged();
+    void springDampingChanged();
+    void bounceEnabledChanged();
+    void bounceHeightChanged();
+    void zoomTiltDegreesChanged();
+    void glassOpacityChanged();
+    void dockRadiusChanged();
+    void settingsRequested();
     void isMenuOpenChanged();
     void isDockPinnedChanged();
     void dismissPopupsRequested();
@@ -153,6 +188,14 @@ private:
     bool m_isDockPinned = false;
     double m_baseIconWidth = 57.6;
     double m_maxMagnification = 2.0;
+    double m_zoomSpread = 6.0;
+    double m_springStiffness = 0.12;
+    double m_springDamping = 0.47;
+    bool m_bounceEnabled = true;
+    double m_bounceHeight = 22.0;
+    double m_zoomTiltDegrees = 0.0;
+    double m_glassOpacity = 0.44;
+    double m_dockRadius = 18.0;
     QDateTime m_lastWindowUpdateTime;
     QString m_lastWindowSummary;
 };

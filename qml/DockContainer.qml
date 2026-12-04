@@ -29,8 +29,8 @@ Item {
 
     readonly property real baseWidth: dockManager.baseIconWidth           // 57.6
     readonly property real maxMagnification: dockManager.maxMagnification // 2.0
-    readonly property real distanceLimit: baseWidth * 6.0                 // 345.6
-    readonly property real beyondLimit: distanceLimit + 1.0               // 346.6
+    readonly property real distanceLimit: baseWidth * dockManager.zoomSpread
+    readonly property real beyondLimit: distanceLimit + 1.0
 
     // Allow magnified icons to overflow without clipping
     clip: false
@@ -124,10 +124,11 @@ Item {
         if (absDist >= L) return root.baseWidth;
 
         var b = root.baseWidth;
+        var m = root.maxMagnification;
         // Keypoints (distance → scale factor)
-        var k0 = 0;              var s0 = 2.0;
-        var k1 = L / 2;          var s1 = 1.414;
-        var k2 = L / 1.25;       var s2 = 1.1;
+        var k0 = 0;              var s0 = m;
+        var k1 = L / 2;          var s1 = 1.0 + (m - 1.0) * 0.414;
+        var k2 = L / 1.25;       var s2 = 1.0 + (m - 1.0) * 0.10;
         var k3 = L;              var s3 = 1.0;
 
         var scale;
@@ -186,7 +187,7 @@ Item {
                     }
                 }
 
-                var nextW = root.tickSpring(delta_time, dockItem.lastWidth, dockItem.currentWidth, targetW, 0.12, 0.47, 0.01);
+                var nextW = root.tickSpring(delta_time, dockItem.lastWidth, dockItem.currentWidth, targetW, dockManager.springStiffness, dockManager.springDamping, 0.01);
                 if (effectiveMouseX === null && Math.abs(dockItem.currentWidth - root.baseWidth) < 0.05 && Math.abs(nextW - root.baseWidth) < 0.05) {
                     if (dockItem.currentWidth !== root.baseWidth) {
                         dockItem.lastWidth = root.baseWidth;
@@ -208,7 +209,7 @@ Item {
                     var pinCenter = pinDockItem.mapToItem(null, pinDockItem.width / 2, 0);
                     pinTargetW = root.calcTargetWidth(Math.abs(effMouseX - pinCenter.x));
                 }
-                var pinNextW = root.tickSpring(delta_time, pinDockItem.lastWidth, pinDockItem.currentWidth, pinTargetW, 0.12, 0.47, 0.01);
+                var pinNextW = root.tickSpring(delta_time, pinDockItem.lastWidth, pinDockItem.currentWidth, pinTargetW, dockManager.springStiffness, dockManager.springDamping, 0.01);
                 if (effMouseX === null && Math.abs(pinDockItem.currentWidth - root.baseWidth) < 0.05 && Math.abs(pinNextW - root.baseWidth) < 0.05) {
                     if (pinDockItem.currentWidth !== root.baseWidth) {
                         pinDockItem.lastWidth = root.baseWidth;
@@ -429,13 +430,13 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: itemsRow.width + 18
         height: 68
-        radius: 18
+        radius: dockManager.dockRadius
         z: 2
         clip: false
 
         color: dockManager.isDarkTheme 
-            ? Qt.rgba(0.12, 0.12, 0.15, 0.44) 
-            : Qt.rgba(0.93, 0.93, 0.96, 0.54)
+            ? Qt.rgba(0.12, 0.12, 0.15, dockManager.glassOpacity) 
+            : Qt.rgba(0.93, 0.93, 0.96, Math.min(0.95, dockManager.glassOpacity + 0.10))
 
         function syncBlur() {
             if (root.blurSuspended) return;
