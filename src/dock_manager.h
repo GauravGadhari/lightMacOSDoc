@@ -58,6 +58,7 @@ public:
 
     Q_INVOKABLE void setWindow(QQuickWindow *win);
     Q_INVOKABLE void updateMask(int x, int y, int width, int height);
+    Q_INVOKABLE void updateBlurRegion(int x, int y, int width, int height, int radius = 18);
     Q_INVOKABLE void resetMask();
     Q_INVOKABLE void setAutoHidden(bool hidden);
     Q_INVOKABLE void trimMemory();

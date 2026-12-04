@@ -19,6 +19,7 @@ find_package(Qt6 REQUIRED COMPONENTS
 )
 
 find_package(LayerShellQt REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
 
 qt_add_executable(macos-dock-qt6
     src/main.cpp
@@ -41,6 +42,7 @@ target_link_libraries(macos-dock-qt6 PRIVATE
     Qt6::QuickControls2
     Qt6::DBus
     LayerShellQt::Interface
+    KF6::WindowSystem
 )
 
 target_include_directories(macos-dock-qt6 PRIVATE src)

@@ -407,8 +407,17 @@ Item {
         clip: false
 
         color: dockManager.isDarkTheme 
-            ? Qt.rgba(0.12, 0.12, 0.15, 0.60) 
-            : Qt.rgba(0.93, 0.93, 0.96, 0.68)
+            ? Qt.rgba(0.12, 0.12, 0.15, 0.44) 
+            : Qt.rgba(0.93, 0.93, 0.96, 0.54)
+
+        function syncBlur() {
+            var pt = dockPill.mapToItem(null, 0, 0);
+            dockManager.updateBlurRegion(pt.x, pt.y, dockPill.width, dockPill.height, dockPill.radius);
+        }
+        onXChanged: syncBlur()
+        onYChanged: syncBlur()
+        onWidthChanged: syncBlur()
+        onHeightChanged: syncBlur()
 
         border.color: dockManager.isDarkTheme 
             ? Qt.rgba(1, 1, 1, 0.22) 

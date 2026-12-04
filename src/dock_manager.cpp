@@ -1,4 +1,6 @@
 #include "dock_manager.h"
+#include <KWindowEffects>
+#include <QPainterPath>
 #include "window_preview_provider.h"
 #include <QQmlApplicationEngine>
 #if defined(__GLIBC__)
@@ -167,6 +169,20 @@ void DockManager::updateMask(int x, int y, int width, int height) {
     QRegion triggerStrip(0, winH - 6, winW, 6);
 
     m_window->setMask(dockRegion.united(triggerStrip));
+    updateBlurRegion(x, y, width, height, 18);
+}
+
+void DockManager::updateBlurRegion(int x, int y, int width, int height, int radius) {
+    if (!m_window) return;
+    if (m_isAutoHidden || width <= 0 || height <= 0) {
+        KWindowEffects::enableBlurBehind(m_window, false);
+        return;
+    }
+
+    QPainterPath path;
+    path.addRoundedRect(QRectF(x, y, width, height), radius, radius);
+    QRegion blurRegion(path.toFillPolygon().toPolygon());
+    KWindowEffects::enableBlurBehind(m_window, true, blurRegion);
 }
 
 void DockManager::resetMask() {
@@ -177,6 +193,7 @@ void DockManager::resetMask() {
     bool isWayland = QGuiApplication::platformName().contains(QStringLiteral("wayland"), Qt::CaseInsensitive);
     int maskY = isWayland ? (winH - 6) : 0;
     m_window->setMask(QRegion(0, maskY, winW, 6));
+    KWindowEffects::enableBlurBehind(m_window, false);
 }
 
 QString DockManager::configFilePath() const {
