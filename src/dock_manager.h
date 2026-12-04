@@ -32,6 +32,7 @@ class DockManager : public QObject {
     Q_PROPERTY(double baseIconWidth READ baseIconWidth WRITE setBaseIconWidth NOTIFY baseIconWidthChanged)
     Q_PROPERTY(double maxMagnification READ maxMagnification WRITE setMaxMagnification NOTIFY maxMagnificationChanged)
     Q_PROPERTY(bool isMenuOpen READ isMenuOpen WRITE setIsMenuOpen NOTIFY isMenuOpenChanged)
+    Q_PROPERTY(bool isDockPinned READ isDockPinned WRITE setIsDockPinned NOTIFY isDockPinnedChanged)
     Q_PROPERTY(bool hasLaunchingApp READ hasLaunchingApp NOTIFY hasLaunchingAppChanged)
 
 public:
@@ -46,6 +47,7 @@ public:
     double baseIconWidth() const { return m_baseIconWidth; }
     double maxMagnification() const { return m_maxMagnification; }
     bool isMenuOpen() const { return m_isMenuOpen; }
+    bool isDockPinned() const { return m_isDockPinned; }
     bool hasLaunchingApp() const { return !m_launchingAppIds.isEmpty(); }
 
     void setIsDarkTheme(bool isDark);
@@ -53,6 +55,8 @@ public:
     void setBaseIconWidth(double width);
     void setMaxMagnification(double mag);
     Q_INVOKABLE void setIsMenuOpen(bool open);
+    Q_INVOKABLE void setIsDockPinned(bool pinned);
+    Q_INVOKABLE void toggleDockPinned();
 
     Q_INVOKABLE void toggleAutostart();
 
@@ -102,6 +106,7 @@ signals:
     void baseIconWidthChanged();
     void maxMagnificationChanged();
     void isMenuOpenChanged();
+    void isDockPinnedChanged();
     void dismissPopupsRequested();
     void appLaunched(const QString &id);
     void appLaunchStarted(const QString &id);
@@ -145,6 +150,7 @@ private:
     bool m_isDarkTheme = true;
     bool m_isAutoHidden = false;
     bool m_isMenuOpen = false;
+    bool m_isDockPinned = false;
     double m_baseIconWidth = 57.6;
     double m_maxMagnification = 2.0;
     QDateTime m_lastWindowUpdateTime;

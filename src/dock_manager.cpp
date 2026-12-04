@@ -1,6 +1,7 @@
 #include "dock_manager.h"
 #include <KWindowEffects>
 #include <QPainterPath>
+#include <QSettings>
 #include "window_preview_provider.h"
 #include <QQmlApplicationEngine>
 #if defined(__GLIBC__)
@@ -33,6 +34,9 @@
 
 DockManager::DockManager(QObject *parent) : QObject(parent) {
     m_appModel = new AppListModel(this);
+
+    QSettings settings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock"));
+    m_isDockPinned = settings.value(QStringLiteral("isDockPinned"), false).toBool();
 
     if (!loadApps()) {
         initDefaultApps();
@@ -112,6 +116,19 @@ void DockManager::setIsMenuOpen(bool open) {
     }
 }
 
+void DockManager::setIsDockPinned(bool pinned) {
+    if (m_isDockPinned != pinned) {
+        m_isDockPinned = pinned;
+        QSettings settings(QStringLiteral("Antigravity"), QStringLiteral("macOS Dock"));
+        settings.setValue(QStringLiteral("isDockPinned"), m_isDockPinned);
+        emit isDockPinnedChanged();
+    }
+}
+
+void DockManager::toggleDockPinned() {
+    setIsDockPinned(!m_isDockPinned);
+}
+
 void DockManager::dismissAllMenus() {
     if (m_isMenuOpen) {
         m_isMenuOpen = false;
@@ -182,6 +199,11 @@ void DockManager::updateBlurRegion(int x, int y, int width, int height, int radi
     QPainterPath path;
     path.addRoundedRect(QRectF(x, y, width, height), radius, radius);
     QRegion blurRegion(path.toFillPolygon().toPolygon());
+    blurRegion = blurRegion.intersected(QRect(0, 0, m_window->width(), m_window->height()));
+    if (blurRegion.isEmpty()) {
+        KWindowEffects::enableBlurBehind(m_window, false);
+        return;
+    }
     KWindowEffects::enableBlurBehind(m_window, true, blurRegion);
 }
 

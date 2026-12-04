@@ -58,6 +58,8 @@ Window {
 
         onStarted: {
             dockManager.dismissAllMenus();
+            dockContainer.blurSuspended = true;
+            dockManager.updateBlurRegion(0, 0, 0, 0, 0);
         }
 
         onFinished: {
@@ -85,11 +87,15 @@ Window {
 
         onStarted: {
             dockManager.dismissAllMenus();
+            dockContainer.blurSuspended = true;
+            dockManager.updateBlurRegion(0, 0, 0, 0, 0);
         }
 
         onFinished: {
+            dockContainer.blurSuspended = false;
+            dockContainer.syncPillBlur();
             dockContainer.requestMaskUpdate();
-            if (!dockContainer.isMouseInside) {
+            if (!dockContainer.isMouseInside && !dockManager.isDockPinned) {
                 autoHideTimer.restart();
             }
         }
@@ -101,6 +107,7 @@ Window {
         interval: 650
         repeat: false
         onTriggered: {
+            if (dockManager.isDockPinned) return;
             // Auto-hide when mouse is outside the dock and no menu is open
             if (!dockContainer.isMouseInside && !dockManager.isMenuOpen) {
                 root.dockVisible = false;
@@ -117,8 +124,9 @@ Window {
         id: autoHideWatchdog
         interval: 800
         repeat: true
-        running: root.dockVisible && !slideHideAnim.running
+        running: root.dockVisible && !slideHideAnim.running && !dockManager.isDockPinned
         onTriggered: {
+            if (dockManager.isDockPinned) return;
             if (!dockContainer.isMouseInside && !dockManager.isMenuOpen && root.dockVisible) {
                 if (!autoHideTimer.running) {
                     autoHideTimer.interval = 400;
@@ -245,6 +253,15 @@ Window {
     // ── Dock Manager Signals Connection ──
     Connections {
         target: dockManager
+        function onIsDockPinnedChanged() {
+            if (dockManager.isDockPinned) {
+                autoHideTimer.stop();
+                root.dockVisible = true;
+            } else if (!dockContainer.isMouseInside) {
+                autoHideTimer.interval = 500;
+                autoHideTimer.restart();
+            }
+        }
         function onMouseLeftWindow() {
             if (dockManager.isMenuOpen) return;
             dockContainer.isMouseInside = false;

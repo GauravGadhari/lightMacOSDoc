@@ -8,7 +8,12 @@ Item {
     property bool isMouseInside: false
     property bool isReady: false  // becomes true after initial items populate (no morph-in on startup)
     property bool isAnyDragging: false
+    property bool blurSuspended: false
     property alias itemsRowRef: itemsRow
+
+    function syncPillBlur() {
+        dockPill.syncBlur();
+    }
 
     function wakePhysicsTicker() {
         physicsTicker.running = true;
@@ -191,6 +196,28 @@ Item {
                 } else if (Math.abs(dockItem.currentWidth - nextW) > 0.005) {
                     dockItem.lastWidth = dockItem.currentWidth;
                     dockItem.currentWidth = nextW;
+                    needsLayout = true;
+                }
+            }
+
+            // Also apply identical magnification spring to the Pin Dock toggle icon
+            if (pinDockItem) {
+                var pinTargetW = root.baseWidth;
+                var effMouseX = dockManager.isMenuOpen ? null : root.dockMouseX;
+                if (effMouseX !== null) {
+                    var pinCenter = pinDockItem.mapToItem(null, pinDockItem.width / 2, 0);
+                    pinTargetW = root.calcTargetWidth(Math.abs(effMouseX - pinCenter.x));
+                }
+                var pinNextW = root.tickSpring(delta_time, pinDockItem.lastWidth, pinDockItem.currentWidth, pinTargetW, 0.12, 0.47, 0.01);
+                if (effMouseX === null && Math.abs(pinDockItem.currentWidth - root.baseWidth) < 0.05 && Math.abs(pinNextW - root.baseWidth) < 0.05) {
+                    if (pinDockItem.currentWidth !== root.baseWidth) {
+                        pinDockItem.lastWidth = root.baseWidth;
+                        pinDockItem.currentWidth = root.baseWidth;
+                        needsLayout = true;
+                    }
+                } else if (Math.abs(pinDockItem.currentWidth - pinNextW) > 0.005) {
+                    pinDockItem.lastWidth = pinDockItem.currentWidth;
+                    pinDockItem.currentWidth = pinNextW;
                     needsLayout = true;
                 }
             }
@@ -411,6 +438,7 @@ Item {
             : Qt.rgba(0.93, 0.93, 0.96, 0.54)
 
         function syncBlur() {
+            if (root.blurSuspended) return;
             var pt = dockPill.mapToItem(null, 0, 0);
             dockManager.updateBlurRegion(pt.x, pt.y, dockPill.width, dockPill.height, dockPill.radius);
         }
@@ -475,6 +503,110 @@ Item {
                         dockContainerRef: root
                         anchors.bottom: parent.bottom
                     }
+                }
+            }
+
+            DockDivider {
+                anchors.bottom: parent.bottom
+            }
+
+            // ── Pin Dock Toggle Icon (same size & magnification physics as apps) ──
+            Item {
+                id: pinDockItem
+                property real currentWidth: root.baseWidth
+                property real lastWidth: root.baseWidth
+                width: currentWidth
+                height: currentWidth
+                anchors.bottom: parent.bottom
+                clip: false
+
+                Tooltip {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: dockManager.isDockPinned ? "Unpin Dock (Auto-Hide)" : "Pin Dock (Keep Visible)"
+                    visibleTooltip: pinMouse.containsMouse && !dockManager.isMenuOpen
+                    z: 300
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: parent.width * 0.07
+                    radius: width * 0.24
+                    color: dockManager.isDockPinned
+                           ? "#0A84FF"
+                           : (dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08))
+                    border.color: dockManager.isDockPinned
+                                  ? Qt.rgba(1, 1, 1, 0.45)
+                                  : (dockManager.isDarkTheme ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.15))
+                    border.width: 1
+                    Behavior on color { ColorAnimation { duration: 180 } }
+
+                    // Clean vector pushpin icon
+                    Item {
+                        anchors.centerIn: parent
+                        width: parent.width * 0.54
+                        height: parent.height * 0.54
+                        rotation: dockManager.isDockPinned ? 0 : 40
+                        Behavior on rotation { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+
+                        // Pin head
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width * 0.52
+                            height: parent.height * 0.18
+                            radius: height / 2
+                            color: dockManager.isDockPinned ? "#FFFFFF" : (dockManager.isDarkTheme ? "#FFFFFF" : "#1D1D1F")
+                        }
+                        // Pin body
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.topMargin: parent.height * 0.16
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width * 0.30
+                            height: parent.height * 0.34
+                            color: dockManager.isDockPinned ? "#FFFFFF" : (dockManager.isDarkTheme ? "#FFFFFF" : "#1D1D1F")
+                        }
+                        // Pin collar
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.topMargin: parent.height * 0.48
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width * 0.66
+                            height: parent.height * 0.16
+                            radius: height / 2
+                            color: dockManager.isDockPinned ? "#FFFFFF" : (dockManager.isDarkTheme ? "#FFFFFF" : "#1D1D1F")
+                        }
+                        // Pin needle
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.topMargin: parent.height * 0.63
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Math.max(2, parent.width * 0.12)
+                            height: parent.height * 0.35
+                            radius: width / 2
+                            color: dockManager.isDockPinned ? "#FFFFFF" : (dockManager.isDarkTheme ? "#FFFFFF" : "#1D1D1F")
+                        }
+                    }
+                }
+
+                // Active dot when pinned
+                Rectangle {
+                    width: 4
+                    height: 4
+                    radius: 2
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: -5
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: "#0A84FF"
+                    visible: dockManager.isDockPinned
+                }
+
+                MouseArea {
+                    id: pinMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: dockManager.toggleDockPinned()
                 }
             }
         }
