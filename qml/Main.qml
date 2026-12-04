@@ -152,19 +152,22 @@ Window {
         dockManager.dismissAllMenus();
         if (dockVisible) {
             // ── REVEAL ──
+            var wasMidHide = slideHideAnim.running;
             slideHideAnim.stop();
             revealSettleTimer.stop();
             dockManager.setAutoHidden(false);
 
-            // Content invisible during the window move
-            dockContainer.opacity = 0;
-
-            if (!isWayland) {
+            if (isWayland || wasMidHide) {
+                // Smoothly reverse from the current dockSlideOffset with zero opacity flash
+                dockContainer.opacity = 1;
+                dockContainer.forceMaskUpdate();
+                slideShowAnim.restart();
+            } else {
+                // X11 window was parked at screenH-6: hide content during window move
+                dockContainer.opacity = 0;
                 root.y = realScreenHeight - 380;
+                revealSettleTimer.restart();
             }
-
-            // Wait for compositor to settle, then show + animate
-            revealSettleTimer.restart();
         } else {
             // ── HIDE ──
             slideShowAnim.stop();
