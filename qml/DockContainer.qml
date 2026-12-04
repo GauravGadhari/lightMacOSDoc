@@ -606,6 +606,20 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: {
+                        if (!dockManager.isMenuOpen) {
+                            var pt = mapToItem(null, width / 2, height / 2);
+                            root.dockMouseX = pt.x;
+                        }
+                        root.isMouseInside = true;
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!dockManager.isMenuOpen) {
+                            var pt = mapToItem(null, mouse.x, mouse.y);
+                            root.dockMouseX = pt.x;
+                        }
+                        root.isMouseInside = true;
+                    }
                     onClicked: dockManager.toggleDockPinned()
                 }
             }
